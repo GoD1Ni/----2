@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}
+    {% if current_category %}{{ current_category.name }}{% else %}Каталог товаров{% endif %} — TechShop
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <nav class="breadcrumbs" aria-label="Хлебные крошки">
+        <a href="{% url 'catalog:product_list' %}">Главная</a>
+        {% if current_category %}<span>/</span><span>{{ current_category.name }}</span>{% endif %}
+    </nav>
+
+    <div class="page-head">
+        <div>
+            <h1 class="page-head__title">
+                {% if current_category %}{{ current_category.name }}{% else %}Все товары{% endif %}
+            </h1>
+            <p class="page-head__subtitle">
+                Найдено товаров: {{ products|length }}
+                {% if query %} по запросу «{{ query }}»{% endif %}
+            </p>
+        </div>
+
+        <form class="sort-form" method="get" action="{% url 'catalog:product_list' %}">
+            {% if current_category %}<input type="hidden" name="category" value="{{ current_category.slug }}">{% endif %}
+            {% if query %}<input type="hidden" name="q" value="{{ query }}">{% endif %}
+            <label for="sort" class="sort-form__label">Сортировка:</label>
+            <select name="sort" id="sort" class="form-control form-control--select" onchange="this.form.submit()">
+                <option value="" {% if not sort %}selected{% endif %}>По новизне</option>
+                <option value="price_asc" {% if sort == 'price_asc' %}selected{% endif %}>Цена: по возрастанию</option>
+                <option value="price_desc" {% if sort == 'price_desc' %}selected{% endif %}>Цена: по убыванию</option>
+            </select>
+        </form>
+    </div>
+
+    {% if products %}
+        <div class="product-grid">
+            {% for product in products %}
+                {% include 'includes/product_card.html' %}
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <h2>Товары не найдены</h2>
+            <p>Попробуйте изменить запрос или выбрать другую категорию.</p>
+            <a href="{% url 'catalog:product_list' %}" class="btn btn--primary">Сбросить фильтры</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

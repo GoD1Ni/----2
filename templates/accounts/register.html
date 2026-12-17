@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+
+{% block title %}Регистрация — TechShop{% endblock %}
+
+{% block content %}
+<div class="container auth-wrap">
+    <div class="auth-card card">
+        <h1 class="auth-card__title">Регистрация</h1>
+        <p class="auth-card__subtitle">Создайте аккаунт, чтобы оформлять заказы</p>
+
+        <form method="post" class="auth-form" id="registerForm" novalidate>
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="flash flash--error">{{ form.non_field_errors }}</div>
+            {% endif %}
+
+            {% for field in form %}
+                <div class="form-group">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}
+                        {% if field.field.required %}<span class="req">*</span>{% endif %}
+                    </label>
+                    {{ field }}
+                    {% if field.errors %}
+                        <span class="form-error">{{ field.errors|striptags }}</span>
+                    {% endif %}
+                    {% if field.help_text %}
+                        <span class="form-hint">{{ field.help_text|safe }}</span>
+                    {% endif %}
+                </div>
+            {% endfor %}
+
+            <button type="submit" class="btn btn--primary btn--lg btn--block">Зарегистрироваться</button>
+        </form>
+
+        <p class="auth-card__footer">
+            Уже есть аккаунт? <a href="{% url 'accounts:login' %}">Войти</a>
+        </p>
+    </div>
+</div>
+{% endblock %}

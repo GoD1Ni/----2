@@ -1,0 +1,74 @@
+<header class="site-header">
+    <div class="header__top">
+        <div class="container header__inner">
+            <button class="burger" id="burgerBtn" aria-label="Открыть меню" aria-expanded="false">
+                <span></span><span></span><span></span>
+            </button>
+
+            <a href="{% url 'catalog:product_list' %}" class="logo" aria-label="TechShop">
+                <span class="logo__mark">T</span>
+                <span class="logo__text">Tech<span>Shop</span></span>
+            </a>
+
+            <form class="header__search" action="{% url 'catalog:product_list' %}" method="get" role="search">
+                <input type="search" name="q" placeholder="Поиск по товарам…"
+                       value="{{ query|default:'' }}" aria-label="Поиск по товарам">
+                <button type="submit" aria-label="Найти">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="7"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                </button>
+            </form>
+
+            <div class="header__actions">
+                <div class="header__account">
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'accounts:profile' %}" class="header__link" title="Личный кабинет">
+                            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="8" r="4"></circle>
+                                <path d="M4 21c0-4 4-6 8-6s8 2 8 6"></path>
+                            </svg>
+                            <span>{{ user.full_name|default:user.email }}</span>
+                        </a>
+                        {% if user.is_admin_role %}
+                            <a href="/admin/" class="header__link header__link--muted">Админка</a>
+                        {% endif %}
+                        <a href="{% url 'accounts:logout' %}" class="header__link header__link--muted">Выйти</a>
+                    {% else %}
+                        <a href="{% url 'accounts:login' %}" class="header__link" title="Вход">
+                            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="8" r="4"></circle>
+                                <path d="M4 21c0-4 4-6 8-6s8 2 8 6"></path>
+                            </svg>
+                            <span>Войти</span>
+                        </a>
+                        <a href="{% url 'accounts:register' %}" class="header__link header__link--muted">Регистрация</a>
+                    {% endif %}
+                </div>
+
+                <a href="{% url 'cart:cart_detail' %}" class="cart-link" title="Корзина">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="9" cy="21" r="1"></circle>
+                        <circle cx="20" cy="21" r="1"></circle>
+                        <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                    </svg>
+                    <span class="cart-link__count" id="cartCount">{{ cart_items_count }}</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <nav class="header__nav" id="mainNav" aria-label="Категории">
+        <div class="container nav__inner">
+            <a href="{% url 'catalog:product_list' %}"
+               class="nav__item {% if not current_category %}is-active{% endif %}">Все товары</a>
+            {% for category in nav_categories %}
+                <a href="{% url 'catalog:product_list' %}?category={{ category.slug }}"
+                   class="nav__item {% if current_category and current_category.id == category.id %}is-active{% endif %}">
+                    {{ category.name }}
+                </a>
+            {% endfor %}
+        </div>
+    </nav>
+</header>

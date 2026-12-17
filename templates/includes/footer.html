@@ -1,0 +1,33 @@
+<footer class="site-footer">
+    <div class="container footer__inner">
+        <div class="footer__brand">
+            <span class="logo__mark">T</span>
+            <div>
+                <strong>TechShop</strong>
+                <p>Современный интернет-магазин электроники. Быстрая доставка по всей России.</p>
+            </div>
+        </div>
+        <div class="footer__col">
+            <h4>Каталог</h4>
+            <ul>
+                {% for category in nav_categories %}
+                    <li><a href="{% url 'catalog:product_list' %}?category={{ category.slug }}">{{ category.name }}</a></li>
+                {% endfor %}
+            </ul>
+        </div>
+        <div class="footer__col">
+            <h4>Покупателям</h4>
+            <ul>
+                <li><a href="{% url 'cart:cart_detail' %}">Корзина</a></li>
+                <li><a href="{% url 'orders:order_history' %}">Мои заказы</a></li>
+                <li><a href="{% url 'accounts:profile' %}">Личный кабинет</a></li>
+            </ul>
+        </div>
+    </div>
+    <div class="footer__bottom">
+        <div class="container">
+            <span>© {% now "Y" %} TechShop. Учебный проект на Django.</span>
+            <span>+7 (800) 000-00-00 · support@shop.ru</span>
+        </div>
+    </div>
+</footer>

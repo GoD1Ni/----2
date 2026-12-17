@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ product.title }} — TechShop{% endblock %}
+
+{% block content %}
+<div class="container">
+    <nav class="breadcrumbs" aria-label="Хлебные крошки">
+        <a href="{% url 'catalog:product_list' %}">Главная</a>
+        <span>/</span>
+        <a href="{% url 'catalog:product_list' %}?category={{ product.category.slug }}">{{ product.category.name }}</a>
+        <span>/</span>
+        <span>{{ product.title }}</span>
+    </nav>
+
+    <div class="product-detail">
+        <div class="product-detail__media">
+            <img src="{{ product.image_url|default_if_none:'' }}" alt="{{ product.title }}"
+                 onerror="this.onerror=null;this.src='{% static 'img/placeholder.svg' %}'">
+        </div>
+
+        <div class="product-detail__info">
+            <span class="product-card__category">{{ product.category.name }}</span>
+            <h1>{{ product.title }}</h1>
+
+            <div class="product-detail__price">{{ product.price|floatformat:0 }}&nbsp;₽</div>
+
+            {% if product.in_stock %}
+                <p class="stock stock--in">В наличии: {{ product.stock_quantity }} шт.</p>
+            {% else %}
+                <p class="stock stock--out">Нет в наличии</p>
+            {% endif %}
+
+            <div class="product-detail__buy">
+                <div class="qty" data-max="{{ product.stock_quantity }}">
+                    <button type="button" class="qty__btn js-qty-minus" aria-label="Уменьшить">−</button>
+                    <input type="number" class="qty__input" id="detailQty" value="1"
+                           min="1" max="{{ product.stock_quantity }}" inputmode="numeric">
+                    <button type="button" class="qty__btn js-qty-plus" aria-label="Увеличить">+</button>
+                </div>
+                <button type="button"
+                        class="btn btn--primary btn--lg js-add-to-cart"
+                        data-product-id="{{ product.id }}"
+                        data-qty-input="#detailQty"
+                        {% if not product.in_stock %}disabled{% endif %}>
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="9" cy="21" r="1"></circle>
+                        <circle cx="20" cy="21" r="1"></circle>
+                        <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                    </svg>
+                    {% if product.in_stock %}Добавить в корзину{% else %}Нет в наличии{% endif %}
+                </button>
+            </div>
+
+            <div class="product-detail__desc">
+                <h2>Описание</h2>
+                <p>{{ product.description|linebreaksbr }}</p>
+            </div>
+        </div>
+    </div>
+
+    {% if related_products %}
+        <section class="related">
+            <h2 class="section-title">Похожие товары</h2>
+            <div class="product-grid">
+                {% for product in related_products %}
+                    {% include 'includes/product_card.html' %}
+                {% endfor %}
+            </div>
+        </section>
+    {% endif %}
+</div>
+{% endblock %}

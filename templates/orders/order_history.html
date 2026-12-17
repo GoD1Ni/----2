@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+
+{% block title %}Мои заказы — TechShop{% endblock %}
+
+{% block content %}
+<div class="container">
+    <nav class="breadcrumbs">
+        <a href="{% url 'catalog:product_list' %}">Главная</a><span>/</span>
+        <a href="{% url 'accounts:profile' %}">Личный кабинет</a><span>/</span><span>Мои заказы</span>
+    </nav>
+    <h1 class="page-head__title">Мои заказы</h1>
+
+    {% if orders %}
+        <div class="orders-list">
+            {% for order in orders %}
+                <div class="order-card card">
+                    <div class="order-card__head">
+                        <div>
+                            <span class="order-card__id">Заказ №{{ order.pk }}</span>
+                            <span class="order-card__date">{{ order.created_at|date:"d.m.Y H:i" }}</span>
+                        </div>
+                        <span class="badge {{ order.status_badge_class }}">{{ order.get_status_display }}</span>
+                    </div>
+                    <ul class="order-card__items">
+                        {% for item in order.items.all %}
+                            <li>
+                                <a href="{{ item.product.get_absolute_url }}">{{ item.product.title }}</a>
+                                <span>× {{ item.quantity }}</span>
+                                <span class="order-card__price">{{ item.price_at_purchase|floatformat:0 }}&nbsp;₽</span>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                    <div class="order-card__foot">
+                        <span>Итого: <strong>{{ order.total_amount|floatformat:0 }}&nbsp;₽</strong></span>
+                        <a href="{% url 'orders:order_detail' order.pk %}" class="btn btn--ghost btn--sm">Детали заказа</a>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <h2>Заказов пока нет</h2>
+            <p>Оформите первый заказ — история появится здесь.</p>
+            <a href="{% url 'catalog:product_list' %}" class="btn btn--primary btn--lg">Перейти в каталог</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+
+{% block title %}Заказ №{{ order.pk }} — TechShop{% endblock %}
+
+{% block content %}
+<div class="container">
+    <nav class="breadcrumbs">
+        <a href="{% url 'catalog:product_list' %}">Главная</a><span>/</span>
+        <a href="{% url 'orders:order_history' %}">Мои заказы</a><span>/</span>
+        <span>Заказ №{{ order.pk }}</span>
+    </nav>
+
+    <div class="page-head">
+        <h1 class="page-head__title">Заказ №{{ order.pk }}</h1>
+        <span class="badge {{ order.status_badge_class }}">{{ order.get_status_display }}</span>
+    </div>
+
+    <div class="order-detail card">
+        <div class="order-detail__meta">
+            <div><span>Дата оформления:</span> <strong>{{ order.created_at|date:"d.m.Y H:i" }}</strong></div>
+            <div><span>Получатель:</span> <strong>{{ order.user.full_name }}</strong></div>
+            <div><span>Адрес доставки:</span> <strong>{{ order.delivery_address }}</strong></div>
+        </div>
+
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Товар</th>
+                    <th>Цена</th>
+                    <th>Кол-во</th>
+                    <th>Сумма</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in order.items.all %}
+                    <tr>
+                        <td><a href="{{ item.product.get_absolute_url }}">{{ item.product.title }}</a></td>
+                        <td>{{ item.price_at_purchase|floatformat:0 }}&nbsp;₽</td>
+                        <td>{{ item.quantity }}</td>
+                        <td>{{ item.subtotal|floatformat:0 }}&nbsp;₽</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="3" class="table__total-label">Итого:</td>
+                    <td class="table__total">{{ order.total_amount|floatformat:0 }}&nbsp;₽</td>
+                </tr>
+            </tfoot>
+        </table>
+
+        <a href="{% url 'orders:order_history' %}" class="btn btn--ghost">← Ко всем заказам</a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Оформление заказа — TechShop{% endblock %}
+
+{% block content %}
+<div class="container">
+    <nav class="breadcrumbs">
+        <a href="{% url 'catalog:product_list' %}">Главная</a><span>/</span>
+        <a href="{% url 'cart:cart_detail' %}">Корзина</a><span>/</span><span>Оформление</span>
+    </nav>
+    <h1 class="page-head__title">Оформление заказа</h1>
+
+    <form method="post" class="checkout-layout" id="checkoutForm" novalidate>
+        {% csrf_token %}
+
+        <section class="checkout-form card">
+            <h2 class="card__title">Данные доставки</h2>
+
+            <div class="form-row">
+                <span class="form-row__label">Получатель</span>
+                <span class="form-row__value">{{ user.full_name }}</span>
+            </div>
+            <div class="form-row">
+                <span class="form-row__label">Email</span>
+                <span class="form-row__value">{{ user.email }}</span>
+            </div>
+            <div class="form-row">
+                <span class="form-row__label">Телефон</span>
+                <span class="form-row__value">{{ user.phone|default:"—" }}</span>
+            </div>
+
+            <div class="form-group">
+                <label for="delivery_address">Адрес доставки <span class="req">*</span></label>
+                <textarea name="delivery_address" id="delivery_address" rows="3" class="form-control"
+                          required data-validate="required" minlength="10"
+                          placeholder="Город, улица, дом, квартира, индекс">{{ address }}</textarea>
+                <span class="form-error" data-error-for="delivery_address"></span>
+            </div>
+        </section>
+
+        <aside class="checkout-summary card">
+            <h2 class="card__title">Состав заказа</h2>
+            <ul class="checkout-list">
+                {% for item in cart %}
+                    <li class="checkout-list__item">
+                        <span class="checkout-list__name">{{ item.product.title }} × {{ item.quantity }}</span>
+                        <span class="checkout-list__price">{{ item.subtotal|floatformat:0 }}&nbsp;₽</span>
+                    </li>
+                {% endfor %}
+            </ul>
+            <div class="checkout-total">
+                <span>К оплате:</span>
+                <strong>{{ cart.get_total_price|floatformat:0 }}&nbsp;₽</strong>
+            </div>
+            <button type="submit" class="btn btn--primary btn--lg btn--block">Подтвердить заказ</button>
+            <a href="{% url 'cart:cart_detail' %}" class="btn btn--ghost btn--block">Вернуться в корзину</a>
+        </aside>
+    </form>
+</div>
+{% endblock %}

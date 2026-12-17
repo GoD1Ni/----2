@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+
+{% block title %}Личный кабинет — TechShop{% endblock %}
+
+{% block content %}
+<div class="container">
+    <nav class="breadcrumbs"><a href="{% url 'catalog:product_list' %}">Главная</a><span>/</span><span>Личный кабинет</span></nav>
+    <h1 class="page-head__title">Личный кабинет</h1>
+
+    <div class="profile-layout">
+        <section class="card">
+            <h2 class="card__title">Мои данные</h2>
+            <form method="post" class="auth-form" id="profileForm" novalidate>
+                {% csrf_token %}
+                {% for field in form %}
+                    <div class="form-group">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.errors %}<span class="form-error">{{ field.errors|striptags }}</span>{% endif %}
+                    </div>
+                {% endfor %}
+                <button type="submit" class="btn btn--primary btn--block">Сохранить</button>
+            </form>
+
+            <div class="profile-meta">
+                <span>Email: <strong>{{ user.email }}</strong></span>
+                <span>Роль: <strong>{{ user.get_role_display }}</strong></span>
+                <span>С нами с {{ user.created_at|date:"d.m.Y" }}</span>
+            </div>
+
+            {% if user.is_admin_role %}
+                <a href="/admin/" class="btn btn--ghost btn--block">Панель администратора</a>
+            {% endif %}
+        </section>
+
+        <section class="card">
+            <div class="card__head">
+                <h2 class="card__title">История заказов</h2>
+                <a href="{% url 'orders:order_history' %}" class="link-more">Все заказы →</a>
+            </div>
+
+            {% if orders %}
+                <ul class="mini-orders">
+                    {% for order in orders|slice:":5" %}
+                        <li class="mini-orders__item">
+                            <div>
+                                <a href="{% url 'orders:order_detail' order.pk %}">Заказ №{{ order.pk }}</a>
+                                <span class="mini-orders__date">{{ order.created_at|date:"d.m.Y H:i" }}</span>
+                            </div>
+                            <div class="mini-orders__right">
+                                <span class="badge {{ order.status_badge_class }}">{{ order.get_status_display }}</span>
+                                <span class="mini-orders__sum">{{ order.total_amount|floatformat:0 }}&nbsp;₽</span>
+                            </div>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="muted">Заказов пока нет. <a href="{% url 'catalog:product_list' %}">Перейти в каталог →</a></p>
+            {% endif %}
+        </section>
+    </div>
+</div>
+{% endblock %}
